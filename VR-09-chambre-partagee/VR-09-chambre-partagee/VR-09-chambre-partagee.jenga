@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+
+# VR-09-chambre-partagee - Jenga Project (inclus dans le workspace via include())
+
+from Jenga import *
+
+with project("VR-09-chambre-partagee"):
+    consoleapp()
+    language("C++")
+    cppdialect("C++17")
+    location(".")
+    files(["src/**.cpp", "include/**.hpp"])
