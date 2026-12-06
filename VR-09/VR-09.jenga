@@ -1,0 +1,12 @@
+from Jenga import *
+
+with project("VR-09"):
+    consoleapp()
+    language("C++")
+    cppdialect("C++17")
+
+
+    files([
+        "../src/**.cpp",
+        "../include/**.hpp"
+    ])
