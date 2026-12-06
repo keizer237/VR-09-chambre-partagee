@@ -7,6 +7,6 @@ with project("VR-09"):
 
 
     files([
-        "../src/**.cpp",
-        "../include/**.hpp"
+        "src/**.cpp",
+        "include/**.hpp"
     ])
