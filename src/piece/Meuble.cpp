@@ -1,4 +1,4 @@
-#include "../include/Meuble.hpp"
+#include "Meuble.h"
 
 Meuble::Meuble(
     TypeMeuble type,

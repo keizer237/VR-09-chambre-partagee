@@ -1,5 +1,4 @@
-#include "../include/Piece.hpp"
-
+#include "Piece.h"
 Piece::Piece()
 {
     mLargeur = 4.0f;

@@ -2,7 +2,7 @@
 
 #include <vector>
 
-#include "Meuble.hpp"
+#include "Meuble.h"
 
 class Piece
 {

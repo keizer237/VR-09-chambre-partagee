@@ -8,6 +8,13 @@ pyrightconfig.json
 Build/
 .jenga/
 
+# Le kit et ce que la construction fabrique restent sur la machine
+Kits/
+Resources/NKRenderer/
+
+# Materiel ecarte du projet (autres kits, essais)
+_hors-projet/
+
 # Python
 __pycache__/
 *.py[cod]
