@@ -18,3 +18,9 @@ _hors-projet/
 # Python
 __pycache__/
 *.py[cod]
+
+# Fichiers locaux / IDE / logs
+.nkcode/
+logs/
+run_*.log
+masalle.png

@@ -184,11 +184,13 @@ namespace vr09
                             const NkVec3f &centre,
                             const NkAABB &boite,
                             const NkVec3f &teinte,
-                            float rugosite)
+                            float rugosite,
+                            float rotationYDeg)
     {
         NkDrawCall3D dc;
         dc.mesh = mesh;
-        dc.transform = NkMat4f::Translate(centre);
+        dc.transform = NkMat4f::Translate(centre) *
+                       NkMat4f::RotationY(nkentseu::math::NkAngle::FromDeg(rotationYDeg));
         dc.aabb = {{boite.min.x + centre.x,
                     boite.min.y + centre.y,
                     boite.min.z + centre.z},

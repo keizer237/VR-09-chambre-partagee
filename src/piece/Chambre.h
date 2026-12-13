@@ -38,7 +38,8 @@ namespace vr09
             const nkentseu::math::NkVec3f &centre,
             const nkentseu::renderer::NkAABB &boite,
             const nkentseu::math::NkVec3f &teinte,
-            float rugosite = 0.6f);
+            float rugosite = 0.6f,
+            float rotationYDeg = 0.f);
 
         const nkentseu::NkVector<
             nkentseu::renderer::NkDrawCall3D>&

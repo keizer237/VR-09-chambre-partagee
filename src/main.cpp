@@ -124,7 +124,8 @@ int nkmain(const NkEntryState &state) {
     // piece. Les textures sont embarquees dans les .glb (Kenney / pack).
     {
         NkMeshSystem *ms = renderer->GetMeshSystem();
-        auto ajouter = [&](const char *chemin, const NkVec3f &pos, const NkVec3f &teinte) {
+        auto ajouter = [&](const char *chemin, const NkVec3f &pos, const NkVec3f &teinte,
+                          float rotationYDeg = 0.f) {
             NkMeshHandle h = ms->Import(chemin, true);
             if (!h.IsValid()) {
                 std::printf("[VR-09] meuble introuvable : %s\n", chemin);
@@ -133,13 +134,13 @@ int nkmain(const NkEntryState &state) {
             const NkAABB b = ms->GetBounds(h);
             NkVec3f centre = pos;
             centre.y = -b.min.y;
-            chambre.AddMeuble(h, centre, b, teinte, 0.6f);
+            chambre.AddMeuble(h, centre, b, teinte, 0.6f, rotationYDeg);
             std::printf("[VR-09] meuble charge : %s (%.2f x %.2f x %.2f)\n",
                         chemin, b.Size().x, b.Size().y, b.Size().z);
         };
 
         ajouter("assets/models/bed_bunk.glb", {-2.2f, 0.f, -1.0f}, {0.85f, 0.80f, 0.75f});
-        ajouter("assets/models/wardrobe.glb", {2.8f, 0.f, 0.0f}, {0.70f, 0.55f, 0.40f});
+        ajouter("assets/models/wardrobe.glb", {2.8f, 0.f, 1.5f}, {0.70f, 0.55f, 0.40f}, 180.f);
         ajouter("assets/models/desk.glb", {-2.8f, 0.f, -0.5f}, {0.60f, 0.45f, 0.30f});
         ajouter("assets/models/desk.glb", {-2.8f, 0.f, 0.8f}, {0.60f, 0.45f, 0.30f});
         ajouter("assets/models/chair_desk.glb", {-2.4f, 0.f, -0.5f}, {0.35f, 0.35f, 0.40f});
@@ -197,7 +198,8 @@ int nkmain(const NkEntryState &state) {
                 }
             }
             if (auto *me = ev->As<NkMouseMoveEvent>()) {
-                if (me->IsButtonDown(NkMouseButton::NK_MB_RIGHT)) {
+                if (me->IsButtonDown(NkMouseButton::NK_MB_RIGHT) ||
+                    me->IsButtonDown(NkMouseButton::NK_MB_LEFT)) {
                     constexpr float sens = 0.003f;
                     camera.AddYaw(-(float)me->GetDeltaX() * sens);
                     camera.AddPitch(-(float)me->GetDeltaY() * sens);
