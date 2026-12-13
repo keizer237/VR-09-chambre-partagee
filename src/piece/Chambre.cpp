@@ -49,7 +49,9 @@ namespace vr09
         const float demiL = L * 0.5f;
         const float demiW = W * 0.5f;
 
-        const NkVec3f brunSol = {0.42f, 0.32f, 0.22f};
+        const NkVec3f grisSol = {0.55f, 0.55f, 0.58f};
+        const NkVec3f roseMur = {0.84f, 0.61f, 0.55f};   // murs sur la longueur
+        const NkVec3f bleuMur = {0.55f, 0.65f, 0.85f};   // murs sur la largeur
         const NkVec3f cremeMur = {0.86f, 0.84f, 0.79f};
         const NkVec3f blancPlafond = {0.94f, 0.93f, 0.90f};
         const NkVec3f boisPorte = {0.56f, 0.38f, 0.22f};
@@ -63,7 +65,7 @@ namespace vr09
             sol.transform = NkMat4f::Scale({L, 1.f, W});
             sol.aabb = {{-demiL, 0.f, -demiW}, {demiL, 0.f, demiW}};
             sol.castShadow = false;
-            sol.tint = brunSol;
+            sol.tint = grisSol;
             sol.metallic = 0.f;
             sol.roughness = 0.95f;
             mDrawCalls.PushBack(sol);
@@ -80,13 +82,13 @@ namespace vr09
         Pave(mDrawCalls, cube,
              {0.f, H * 0.5f, -demiW - ep * 0.5f},
              {L + 2.f * ep, H, ep},
-             cremeMur);
+             roseMur);
 
         // ── Mur ouest (x = -demiL), plein.
         Pave(mDrawCalls, cube,
              {-demiL - ep * 0.5f, H * 0.5f, 0.f},
              {ep, H, W},
-             cremeMur);
+             bleuMur);
 
         // ── Mur sud (z = +demiW) AVEC LA PORTE.
         //    Un vrai trou, pas un panneau plaque : on decoupe le mur en trois
@@ -101,18 +103,18 @@ namespace vr09
             const float lg = xMin - (-demiL - ep);
             Pave(mDrawCalls, cube,
                  {(-demiL - ep + xMin) * 0.5f, H * 0.5f, zMur},
-                 {lg, H, ep}, cremeMur);
+                 {lg, H, ep}, roseMur);
 
             // a droite de la porte
             const float ld = (demiL + ep) - xMax;
             Pave(mDrawCalls, cube,
                  {(xMax + demiL + ep) * 0.5f, H * 0.5f, zMur},
-                 {ld, H, ep}, cremeMur);
+                 {ld, H, ep}, roseMur);
 
             // au-dessus de la porte (linteau)
             Pave(mDrawCalls, cube,
                  {PORTE_CENTRE_X, (PORTE_HAUTEUR + H) * 0.5f, zMur},
-                 {PORTE_LARGEUR, H - PORTE_HAUTEUR, ep}, cremeMur);
+                 {PORTE_LARGEUR, H - PORTE_HAUTEUR, ep}, roseMur);
 
             // le battant, ferme pour l'instant, dans l'ouverture
             Pave(mDrawCalls, cube,
@@ -133,24 +135,24 @@ namespace vr09
             // sous la fenetre (l'appui)
             Pave(mDrawCalls, cube,
                  {xMur, yMin * 0.5f, 0.f},
-                 {ep, yMin, W}, cremeMur);
+                 {ep, yMin, W}, bleuMur);
 
             // au-dessus de la fenetre
             Pave(mDrawCalls, cube,
                  {xMur, (yMax + H) * 0.5f, 0.f},
-                 {ep, H - yMax, W}, cremeMur);
+                 {ep, H - yMax, W}, bleuMur);
 
             // a gauche de la fenetre (cote -Z)
             const float lg = zMin - (-demiW);
             Pave(mDrawCalls, cube,
                  {xMur, (yMin + yMax) * 0.5f, (-demiW + zMin) * 0.5f},
-                 {ep, FENETRE_HAUTEUR, lg}, cremeMur);
+                 {ep, FENETRE_HAUTEUR, lg}, bleuMur);
 
             // a droite de la fenetre (cote +Z)
             const float ld = demiW - zMax;
             Pave(mDrawCalls, cube,
                  {xMur, (yMin + yMax) * 0.5f, (zMax + demiW) * 0.5f},
-                 {ep, FENETRE_HAUTEUR, ld}, cremeMur);
+                 {ep, FENETRE_HAUTEUR, ld}, bleuMur);
 
             // le carreau, affleurant a l'interieur du mur
             Pave(mDrawCalls, cube,

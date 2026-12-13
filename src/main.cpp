@@ -4,6 +4,7 @@
 #include "NKEvent/NkEventSystem.h"
 #include "NKEvent/NkWindowEvent.h"
 #include "NKEvent/NkKeyboardEvent.h"
+#include "NKEvent/NkMouseEvent.h"
 
 #include "NKRHI/Core/NkDeviceFactory.h"
 #include "NKRenderer/NkRenderer.h"
@@ -138,7 +139,7 @@ int nkmain(const NkEntryState &state) {
         };
 
         ajouter("assets/models/bed_bunk.glb", {-2.2f, 0.f, -1.0f}, {0.85f, 0.80f, 0.75f});
-        ajouter("assets/models/wardrobe.glb", {2.8f, 0.f, 1.5f}, {0.70f, 0.55f, 0.40f});
+        ajouter("assets/models/wardrobe.glb", {2.8f, 0.f, 0.0f}, {0.70f, 0.55f, 0.40f});
         ajouter("assets/models/desk.glb", {-2.8f, 0.f, -0.5f}, {0.60f, 0.45f, 0.30f});
         ajouter("assets/models/desk.glb", {-2.8f, 0.f, 0.8f}, {0.60f, 0.45f, 0.30f});
         ajouter("assets/models/chair_desk.glb", {-2.4f, 0.f, -0.5f}, {0.35f, 0.35f, 0.40f});
@@ -147,7 +148,26 @@ int nkmain(const NkEntryState &state) {
         ajouter("assets/models/lamp.glb", {0.0f, 0.f, 0.0f}, {0.90f, 0.85f, 0.70f});
     }
 
+    const int vueCapture = (int)EnvU64("VR09_VIEW", 0);
+
     CameraVR camera;
+    if (vueCapture == 1) {
+        camera.SetPosition({2.4f, 0.f, 1.3f});
+        camera.AddYaw(3.14f - 0.64f);
+        camera.AddPitch(-0.10f);
+    } else if (vueCapture == 2) {
+        camera.SetPosition({-2.4f, 0.f, 0.0f});
+        camera.AddYaw(-0.64f);
+        camera.AddPitch(-0.10f);
+    } else if (vueCapture == 3) {
+        camera.SetPosition({2.4f, 0.f, 0.0f});
+        camera.AddYaw(3.14f - 0.64f);
+        camera.AddPitch(-0.10f);
+    } else if (vueCapture == 4) {
+        camera.SetPosition({-2.4f, 0.f, -1.3f});
+        camera.AddYaw(0.0f);
+        camera.AddPitch(-0.35f);
+    }
 
     const uint64 imageDeSortie = EnvU64("VR09_EXIT", 0);
     const uint64 imageDeCapture = EnvU64("VR09_SHOT", 0);
@@ -176,6 +196,13 @@ int nkmain(const NkEntryState &state) {
                     tourne = false;
                 }
             }
+            if (auto *me = ev->As<NkMouseMoveEvent>()) {
+                if (me->IsButtonDown(NkMouseButton::NK_MB_RIGHT)) {
+                    constexpr float sens = 0.003f;
+                    camera.AddYaw(-(float)me->GetDeltaX() * sens);
+                    camera.AddPitch(-(float)me->GetDeltaY() * sens);
+                }
+            }
         }
         if (!tourne) break;
 
@@ -190,6 +217,14 @@ int nkmain(const NkEntryState &state) {
             droite += 1.f;
         if (input.keyboard.IsKeyPressed(NkKey::NK_A))
             droite -= 1.f;
+        if (input.keyboard.IsKeyPressed(NkKey::NK_UP))
+            avant += 1.f;
+        if (input.keyboard.IsKeyPressed(NkKey::NK_DOWN))
+            avant -= 1.f;
+        if (input.keyboard.IsKeyPressed(NkKey::NK_RIGHT))
+            droite += 1.f;
+        if (input.keyboard.IsKeyPressed(NkKey::NK_LEFT))
+            droite -= 1.f;
 
         if (avant != 0.f || droite != 0.f) {
             const float len = std::sqrt(avant * avant + droite * droite);
@@ -198,21 +233,6 @@ int nkmain(const NkEntryState &state) {
             camera.Move(avant * VITESSE_MARCHE * dt,
                         droite * VITESSE_MARCHE * dt);
         }
-
-        float yawDelta = 0.f, pitchDelta = 0.f;
-        if (input.keyboard.IsKeyPressed(NkKey::NK_LEFT))
-            yawDelta += VITESSE_ROTATION * dt;
-        if (input.keyboard.IsKeyPressed(NkKey::NK_RIGHT))
-            yawDelta -= VITESSE_ROTATION * dt;
-        if (input.keyboard.IsKeyPressed(NkKey::NK_UP))
-            pitchDelta += VITESSE_ROTATION * dt;
-        if (input.keyboard.IsKeyPressed(NkKey::NK_DOWN))
-            pitchDelta -= VITESSE_ROTATION * dt;
-        if (yawDelta != 0.f)
-            camera.AddYaw(yawDelta);
-        if (pitchDelta != 0.f)
-            camera.AddPitch(pitchDelta);
-
 
         const auto t0 = clock::now();
 
@@ -262,8 +282,15 @@ int nkmain(const NkEntryState &state) {
 
                 // Capture de l'oeil demande.
                 if (imageDeCapture != 0 && image == imageDeCapture) {
-                    const char *chemin = (i == 0) ? "vr09_jalon2_oeil_gauche.png"
-                                                  : "vr09_jalon2_oeil_droit.png";
+                    char chemin[128];
+                    if (vueCapture <= 0) {
+                        std::snprintf(chemin, sizeof(chemin), "vr09_oeil_%s.png",
+                                      (i == 0) ? "gauche" : "droit");
+                    } else {
+                        std::snprintf(chemin, sizeof(chemin), "vr09_vue%d_oeil_%s.png",
+                                      vueCapture,
+                                      (i == 0) ? "gauche" : "droit");
+                    }
                     const bool ok = cible->Capture(chemin);
                     std::printf("[VR-09] capture oeil %d image %llu -> %s (%s)\n",
                                 eye, (unsigned long long)image, chemin,
