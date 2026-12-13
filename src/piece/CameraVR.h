@@ -28,15 +28,18 @@ namespace vr09
 
         void AddYaw(float radians);
         void AddPitch(float radians);
+        void AddRoll(float radians);
 
         float GetYaw() const;
         float GetPitch() const;
+        float GetRoll() const;
 
         void SetEcartYeux(float metres);
         float GetEcartYeux() const;
 
         nkentseu::math::NkVec3f Forward() const;
         nkentseu::math::NkVec3f Right() const;
+        nkentseu::math::NkVec3f Up() const;
 
         // eye = -1 (gauche) ou +1 (droite).
         // `aspect` est le rapport largeur/hauteur de l'image d'UN oeil.
@@ -50,6 +53,7 @@ namespace vr09
 
         float mYaw;
         float mPitch;
+        float mRoll;
         float mEcartYeux;
     };
 }

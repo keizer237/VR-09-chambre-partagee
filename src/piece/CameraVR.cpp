@@ -32,6 +32,7 @@ namespace vr09
         mPosition = {-2.40f, YEUX_HAUTEUR, -1.30f};
         mYaw = 0.64f;  // vers le sud-est (la porte est au mur sud)
         mPitch = -0.05f;
+        mRoll = 0.f;
         mEcartYeux = ECART_YEUX;
     }
 
@@ -66,6 +67,23 @@ namespace vr09
         return r;
     }
 
+    NkVec3f CameraVR::Up() const
+    {
+        const NkVec3f f = Forward();
+        const NkVec3f r = Right();
+        // Vecteur vertical sans roulis : perpendiculaire a droite et a l'avant.
+        NkVec3f up0;
+        up0.x = r.y * f.z - r.z * f.y;
+        up0.y = r.z * f.x - r.x * f.z;
+        up0.z = r.x * f.y - r.y * f.x;
+        // Application du roulis autour de l'avant.
+        NkVec3f up;
+        up.x = up0.x * std::cos(mRoll) - r.x * std::sin(mRoll);
+        up.y = up0.y * std::cos(mRoll) - r.y * std::sin(mRoll);
+        up.z = up0.z * std::cos(mRoll) - r.z * std::sin(mRoll);
+        return up;
+    }
+
     void CameraVR::Move(float avant, float droite)
     {
         const NkVec3f f = Forward();
@@ -94,7 +112,9 @@ namespace vr09
 
     void CameraVR::AddPitch(float radians)
     {
-        constexpr float limite = 1.45f; // ~83 degres
+        // On laisse la tete se renverser presque completement (comme un
+        // vrai casque) : on garde une petite marge pour eviter le gimbal lock.
+        constexpr float limite = 1.55f; // ~89 degres
 
         mPitch += radians;
 
@@ -102,6 +122,17 @@ namespace vr09
             mPitch = limite;
         if (mPitch < -limite)
             mPitch = -limite;
+    }
+
+    void CameraVR::AddRoll(float radians)
+    {
+        mRoll += radians;
+
+        // On garde le roulis dans [-PI, PI].
+        while (mRoll > PI)
+            mRoll -= 2.f * PI;
+        while (mRoll < -PI)
+            mRoll += 2.f * PI;
     }
 
     float CameraVR::GetYaw() const
@@ -112,6 +143,11 @@ namespace vr09
     float CameraVR::GetPitch() const
     {
         return mPitch;
+    }
+
+    float CameraVR::GetRoll() const
+    {
+        return mRoll;
     }
 
     void CameraVR::SetEcartYeux(float metres)
@@ -145,7 +181,7 @@ namespace vr09
         // convergence, c'est la convention des casques (les images doivent
         // se superposer a l'infini).
         d.target = d.position + f;
-        d.up = {0.f, 1.f, 0.f};
+        d.up = Up();
 
         d.fovY = FOV_Y;
         d.aspect = aspect;

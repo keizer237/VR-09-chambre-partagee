@@ -217,6 +217,12 @@ int nkmain(const NkEntryState &state) {
             droite += 1.f;
         if (input.keyboard.IsKeyPressed(NkKey::NK_A))
             droite -= 1.f;
+
+        // Roulis (inclinaison de la tete) : Q / E.
+        if (input.keyboard.IsKeyPressed(NkKey::NK_Q))
+            camera.AddRoll(-VITESSE_ROTATION * dt);
+        if (input.keyboard.IsKeyPressed(NkKey::NK_E))
+            camera.AddRoll(VITESSE_ROTATION * dt);
         if (input.keyboard.IsKeyPressed(NkKey::NK_UP))
             avant += 1.f;
         if (input.keyboard.IsKeyPressed(NkKey::NK_DOWN))
