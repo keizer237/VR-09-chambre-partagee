@@ -6,7 +6,7 @@ l'échelle 1 : un mètre dans la scène = un mètre dans la chambre.
 
 ## La personne servie
 
-Personne servie : à nommer par l'équipe (personne réelle, hors de la classe).
+Personne servie : le petit frère de Mardochée, 12 ans, 1,47 m (hauteur des yeux ≈ 1,35 m).
 Usage : cette chambre virtuelle lui sert à essayer un réaménagement (placer le
 lit superposé, le bureau et l'armoire) avant de déplacer les meubles chez elle,
 et à voir la place que prend chaque meuble une fois sa porte ou son tiroir ouvert.
@@ -69,11 +69,11 @@ pied au sol (coordonnées monde X, Z ; Y = 0 = sol).
 | Meuble | Fichier | Dimensions (m) | Position (X, Z) (m) |
 | --- | --- | --- | --- |
 | Lit superposé | `bed_bunk.glb` | 1,62 × 0,98 × 1,89 | (−2,20, −1,00) |
-| Armoire | `wardrobe.glb` | 1,80 × 2,25 × 0,65 | (2,80, 1,50) |
-| Bureau | `desk.glb` | 0,73 × 0,38 × 0,39 | (−2,80, −0,50) |
-| Bureau | `desk.glb` | 0,73 × 0,38 × 0,39 | (−2,80, 0,80) |
-| Chaise de bureau | `chair_desk.glb` | 0,33 × 0,61 × 0,31 | (−2,40, −0,50) |
-| Chaise de bureau | `chair_desk.glb` | 0,33 × 0,61 × 0,31 | (−2,40, 0,80) |
+| Armoire | `wardrobe.glb` | 1,80 × 2,25 × 0,65 | (2,00, −1,68) |
+| Bureau | `desk.glb` | 0,73 × 0,38 × 0,39 | (−2,20, 1,80) |
+| Bureau | `desk.glb` | 0,73 × 0,38 × 0,39 | (−1,47, 1,80) |
+| Chaise de bureau | `chair_desk.glb` | 0,33 × 0,61 × 0,31 | (−2,20, 1,30) |
+| Chaise de bureau | `chair_desk.glb` | 0,33 × 0,61 × 0,31 | (−1,47, 1,30) |
 | Bibliothèque | `bookcase.glb` | 0,40 × 0,88 × 0,25 | (2,80, −1,20) |
 | Lampe sur pied | `lamp.glb` | 0,12 × 0,86 × 0,12 | (0,00, 0,00) |
 

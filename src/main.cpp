@@ -140,11 +140,11 @@ int nkmain(const NkEntryState &state) {
         };
 
         ajouter("assets/models/bed_bunk.glb", {-2.2f, 0.f, -1.0f}, {0.85f, 0.80f, 0.75f});
-        ajouter("assets/models/wardrobe.glb", {2.8f, 0.f, 1.5f}, {0.70f, 0.55f, 0.40f}, 180.f);
-        ajouter("assets/models/desk.glb", {-2.8f, 0.f, -0.5f}, {0.60f, 0.45f, 0.30f});
-        ajouter("assets/models/desk.glb", {-2.8f, 0.f, 0.8f}, {0.60f, 0.45f, 0.30f});
-        ajouter("assets/models/chair_desk.glb", {-2.4f, 0.f, -0.5f}, {0.35f, 0.35f, 0.40f});
-        ajouter("assets/models/chair_desk.glb", {-2.4f, 0.f, 0.8f}, {0.35f, 0.35f, 0.40f});
+        ajouter("assets/models/wardrobe.glb", {2.0f, 0.f, -1.675f}, {0.70f, 0.55f, 0.40f}, 0.f);
+        ajouter("assets/models/desk.glb", {-2.2f, 0.f, 1.8f}, {0.60f, 0.45f, 0.30f}, 180.f);
+        ajouter("assets/models/desk.glb", {-1.47f, 0.f, 1.8f}, {0.60f, 0.45f, 0.30f}, 180.f);
+        ajouter("assets/models/chair_desk.glb", {-2.2f, 0.f, 1.3f}, {0.35f, 0.35f, 0.40f}, 180.f);
+        ajouter("assets/models/chair_desk.glb", {-1.47f, 0.f, 1.3f}, {0.35f, 0.35f, 0.40f}, 180.f);
         ajouter("assets/models/bookcase.glb", {2.8f, 0.f, -1.2f}, {0.55f, 0.40f, 0.25f});
         ajouter("assets/models/lamp.glb", {0.0f, 0.f, 0.0f}, {0.90f, 0.85f, 0.70f});
     }
