@@ -101,6 +101,15 @@ le tableau ci-dessus. La caméra se pilote aux flèches pour regarder tout
 autour et WASD pour se déplacer. Les captures `vr09_oeil_gauche.png` et
 `vr09_oeil_droit.png` ont été reprises avec les meubles en place.
 
+## Interactions (jalon 3)
+
+- Déplacement à la taille d'une personne normale (hauteur des yeux 1,65 m).
+- Saisie et pose d'un meuble avec la touche G, annulation avec R.
+- Porte de la chambre articulée (touche O) avec détection de collision.
+- Sol partagé en deux zones, une par enfant.
+- Deux arrangements enregistrables (touches 1 et 2) et restaurables (3 et 4),
+  surface libre affichée avec C.
+
 ## Ce qui viendra ensuite (semaines 2 et 3)
 
 Les meubles (lit superposé, armoire, bureau), puis les objets articulés

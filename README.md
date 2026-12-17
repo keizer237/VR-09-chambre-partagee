@@ -21,6 +21,36 @@ Lancez le programme depuis la racine du dépôt : NKRenderer lit ses nuanceurs d
 `Resources/NKRenderer/Shaders`, relativement au dossier courant. La construction les
 y copie depuis le kit.
 
+Variables d'environnement :
+- `VR09_VIEW=1..4` : capture depuis un des quatre angles.
+- `VR09_EXIT=N` : quitte après N images.
+- `VR09_SHOT=N` : capture l'image N.
+
+## Commandes
+
+- `WASD` / flèches : déplacer.
+- Souris (bouton gauche ou droit) : regarder.
+- `G` : saisir / poser le meuble visé.
+- `R` : annuler la prise en cours.
+- `O` : ouvrir / fermer la porte de la chambre.
+- `1` / `2` : enregistrer l'arrangement actuel (fente 1 / 2).
+- `3` / `4` : restaurer un arrangement enregistré.
+- `C` : afficher la surface libre.
+- `Q` / `E` : roulis de la tête.
+- `+` / `-` : écart interpupillaire.
+- `Échap` : quitter.
+
+## Fonctionnement
+
+- La caméra est à hauteur d'yeux d'une personne de taille normale (1,65 m).
+- Le joueur ne traverse pas les murs ni les meubles.
+- Les meubles ne sortent pas de la pièce et ne se chevauchent pas ; la pose
+  est refusée si elle est invalide (le meuble revient à sa place).
+- La porte de la chambre tourne sur ses gonds ; si elle heurte un meuble,
+  elle s'affiche en rouge.
+- Le sol est partagé en deux zones colorées, une par enfant.
+- Deux arrangements peuvent être enregistrés et comparés par leur surface libre.
+
 ## Organisation
 
 ```

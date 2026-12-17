@@ -34,7 +34,7 @@ namespace vr09
     constexpr float FENETRE_CENTRE_Z = 0.00f;
 
     // --- La tete et les deux yeux ---
-    constexpr float YEUX_HAUTEUR = 1.79f; ///< hauteur des yeux pour une personne de 1,90 m
+    constexpr float YEUX_HAUTEUR = 1.65f; ///< hauteur des yeux pour une personne de taille normale (~1,75 m)
     constexpr float ECART_YEUX = 0.064f;  ///< ecart interpupillaire par defaut
     constexpr float ECART_YEUX_MIN = 0.050f;
     constexpr float ECART_YEUX_MAX = 0.075f;

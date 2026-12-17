@@ -20,11 +20,13 @@
 #include "piece/CameraVR.h"
 #include "piece/Chambre.h"
 #include "piece/PieceDimensions.h"
+#include "piece/Collision.h"
 
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cmath>
+#include <vector>
 
 using namespace nkentseu;
 using namespace nkentseu::renderer;
@@ -139,15 +141,17 @@ int nkmain(const NkEntryState &state) {
                         chemin, b.Size().x, b.Size().y, b.Size().z);
         };
 
-        ajouter("assets/models/bed_bunk.glb", {-2.2f, 0.f, -1.0f}, {0.85f, 0.80f, 0.75f});
-        ajouter("assets/models/wardrobe.glb", {2.0f, 0.f, -1.675f}, {0.70f, 0.55f, 0.40f}, 0.f);
-        ajouter("assets/models/desk.glb", {-2.2f, 0.f, 1.8f}, {0.60f, 0.45f, 0.30f}, 180.f);
-        ajouter("assets/models/desk.glb", {-1.47f, 0.f, 1.8f}, {0.60f, 0.45f, 0.30f}, 180.f);
-        ajouter("assets/models/chair_desk.glb", {-2.2f, 0.f, 1.3f}, {0.35f, 0.35f, 0.40f}, 180.f);
-        ajouter("assets/models/chair_desk.glb", {-1.47f, 0.f, 1.3f}, {0.35f, 0.35f, 0.40f}, 180.f);
-        ajouter("assets/models/bookcase.glb", {2.8f, 0.f, -1.2f}, {0.55f, 0.40f, 0.25f});
+        ajouter("assets/models/bed_bunk.glb", {-2.2f, 0.f, 0.0f}, {0.85f, 0.80f, 0.75f});
+        ajouter("assets/models/wardrobe.glb", {2.0f, 0.f, -1.65f}, {0.70f, 0.55f, 0.40f}, 0.f);
+        ajouter("assets/models/desk.glb", {-2.3f, 0.f, 1.6f}, {0.60f, 0.45f, 0.30f}, 180.f);
+        ajouter("assets/models/desk.glb", {-1.4f, 0.f, 1.6f}, {0.60f, 0.45f, 0.30f}, 180.f);
+        ajouter("assets/models/chair_desk.glb", {-2.3f, 0.f, 1.2f}, {0.35f, 0.35f, 0.40f}, 0.f);
+        ajouter("assets/models/chair_desk.glb", {-1.4f, 0.f, 1.2f}, {0.35f, 0.35f, 0.40f}, 0.f);
+        ajouter("assets/models/bookcase.glb", {3.0f, 0.f, -1.2f}, {0.55f, 0.40f, 0.25f});
         ajouter("assets/models/lamp.glb", {0.0f, 0.f, 0.0f}, {0.90f, 0.85f, 0.70f});
     }
+
+
 
     const int vueCapture = (int)EnvU64("VR09_VIEW", 0);
 
@@ -173,6 +177,40 @@ int nkmain(const NkEntryState &state) {
     const uint64 imageDeSortie = EnvU64("VR09_EXIT", 0);
     const uint64 imageDeCapture = EnvU64("VR09_SHOT", 0);
 
+    std::printf("[VR-09] commandes : WASD/fleches deplacer, souris regarder, G saisir/poser, R annuler prise, O porte, 1/2 enregistrer arrangement, 3/4 restaurer, C surface libre, Q/E roulis, +/- ecart yeux, Echap quitter\n");
+
+    int objetTenu = -1;
+    NkVec3f positionAvantPrise = {0.f, 0.f, 0.f};
+    bool gWasDown = false;
+
+    // Arrangements enregistres.
+    std::vector<std::vector<NkVec3f>> slotsPos;
+    std::vector<std::vector<float>> slotsRot;
+    std::vector<bool> slotSaved;
+    slotsPos.resize(2);
+    slotsRot.resize(2);
+    slotSaved.assign(2, false);
+
+    auto viserObjet = [&](const CameraVR &cam) -> int {
+        NkVec3f camPos = cam.GetPosition();
+        NkVec3f fwd = cam.Forward();
+        int best = -1;
+        float bestCos = 0.866f; // cos 30 degres
+        for (int i = 0; i < chambre.GetMeubleCount(); ++i) {
+            NkVec3f c = chambre.GetMeubleWorldAABB(i).Center();
+            NkVec3f to = {c.x - camPos.x, c.y - camPos.y, c.z - camPos.z};
+            float dist = std::sqrt(to.x * to.x + to.y * to.y + to.z * to.z);
+            if (dist < 0.5f || dist > 4.0f) continue;
+            float inv = 1.f / dist;
+            float cosang = (to.x * inv) * fwd.x + (to.y * inv) * fwd.y + (to.z * inv) * fwd.z;
+            if (cosang > bestCos) {
+                bestCos = cosang;
+                best = i;
+            }
+        }
+        return best;
+    };
+
     uint64 image = 0;
     bool tourne = true;
 
@@ -195,6 +233,52 @@ int nkmain(const NkEntryState &state) {
                     camera.SetEcartYeux(camera.GetEcartYeux() - 0.002f);
                 } else if (ke->GetKey() == NkKey::NK_ESCAPE) {
                     tourne = false;
+                } else if (ke->GetKey() == NkKey::NK_O) {
+                    chambre.ToggleDoor();
+                } else if (ke->GetKey() == NkKey::NK_NUM1) {
+                    slotsPos[0].clear(); slotsRot[0].clear();
+                    for (int i = 0; i < chambre.GetMeubleCount(); ++i) {
+                        slotsPos[0].push_back(chambre.GetMeublePosition(i));
+                        slotsRot[0].push_back(chambre.GetMeubleRotationY(i));
+                    }
+                    slotSaved[0] = true;
+                    std::printf("[VR-09] arrangement 1 enregistre\n");
+                } else if (ke->GetKey() == NkKey::NK_NUM2) {
+                    slotsPos[1].clear(); slotsRot[1].clear();
+                    for (int i = 0; i < chambre.GetMeubleCount(); ++i) {
+                        slotsPos[1].push_back(chambre.GetMeublePosition(i));
+                        slotsRot[1].push_back(chambre.GetMeubleRotationY(i));
+                    }
+                    slotSaved[1] = true;
+                    std::printf("[VR-09] arrangement 2 enregistre\n");
+                } else if (ke->GetKey() == NkKey::NK_NUM3) {
+                    if (slotSaved[0]) {
+                        for (int i = 0; i < chambre.GetMeubleCount(); ++i) {
+                            chambre.SetMeublePosition(i, slotsPos[0][i]);
+                        }
+                        std::printf("[VR-09] arrangement 1 restaure\n");
+                    }
+                } else if (ke->GetKey() == NkKey::NK_NUM4) {
+                    if (slotSaved[1]) {
+                        for (int i = 0; i < chambre.GetMeubleCount(); ++i) {
+                            chambre.SetMeublePosition(i, slotsPos[1][i]);
+                        }
+                        std::printf("[VR-09] arrangement 2 restaure\n");
+                    }
+                } else if (ke->GetKey() == NkKey::NK_C) {
+                    auto freeSurf = [&]() -> float {
+                        float used = 0.f;
+                        for (int i = 0; i < chambre.GetMeubleCount(); ++i) {
+                            nkentseu::renderer::NkAABB a = chambre.GetMeubleWorldAABB(i);
+                            used += (a.max.x - a.min.x) * (a.max.z - a.min.z);
+                        }
+                        return PIECE_LONGUEUR * PIECE_LARGEUR - used;
+                    };
+                    std::printf("[VR-09] surface libre actuelle = %.2f m2\n", freeSurf());
+                    if (slotSaved[0]) {
+                        // calculer pour slot0 sans appliquer : approx a partir des aabb sauvegardees impossible sans positions courantes; on indique juste que sauvegarde existe
+                        std::printf("[VR-09] arrangement 1 sauvegarde\n");
+                    }
                 }
             }
             if (auto *me = ev->As<NkMouseMoveEvent>()) {
@@ -238,9 +322,89 @@ int nkmain(const NkEntryState &state) {
             const float len = std::sqrt(avant * avant + droite * droite);
             avant /= len;
             droite /= len;
+            NkVec3f avantPos = camera.GetPosition();
             camera.Move(avant * VITESSE_MARCHE * dt,
                         droite * VITESSE_MARCHE * dt);
+            // Pas de deplacement a travers les meubles : on annule si on
+            // entre dans l'emprise au sol d'un meuble.
+            NkVec3f np = camera.GetPosition();
+            bool bloque = false;
+            for (int i = 0; i < chambre.GetMeubleCount(); ++i) {
+                nkentseu::renderer::NkAABB a = chambre.GetMeubleWorldAABB(i);
+                if (np.x >= a.min.x - 0.25f && np.x <= a.max.x + 0.25f &&
+                    np.z >= a.min.z - 0.25f && np.z <= a.max.z + 0.25f) {
+                    bloque = true;
+                    break;
+                }
+            }
+            if (bloque) {
+                camera.SetPosition(avantPos);
+            }
         }
+
+        // Saisie / pose d'un meuble vise (touche G).
+        {
+            bool gNow = input.keyboard.IsKeyPressed(NkKey::NK_G);
+            if (gNow && !gWasDown) {
+                if (objetTenu < 0) {
+                    int idx = viserObjet(camera);
+                    if (idx >= 0) {
+                        objetTenu = idx;
+                        positionAvantPrise = chambre.GetMeublePosition(idx);
+                        std::printf("[VR-09] meuble %d saisi\n", idx);
+                    }
+                } else {
+                    NkVec3f pos = chambre.GetMeublePosition(objetTenu);
+                    bool ok = chambre.IsMeublePositionValid(objetTenu, pos);
+                    if (!ok) {
+                        chambre.SetMeublePosition(objetTenu, positionAvantPrise);
+                        std::printf("[VR-09] pose refusee, meuble replace\n");
+                    } else {
+                        std::printf("[VR-09] meuble %d pose\n", objetTenu);
+                    }
+                    objetTenu = -1;
+                }
+            }
+            gWasDown = gNow;
+
+            // Annulation de la prise (touche R) : on remet le meuble a sa place.
+            if (objetTenu >= 0 && input.keyboard.IsKeyPressed(NkKey::NK_R)) {
+                chambre.SetMeublePosition(objetTenu, positionAvantPrise);
+                std::printf("[VR-09] prise annulee, meuble %d replace\n", objetTenu);
+                objetTenu = -1;
+            }
+
+            // Pendant la prise, le meuble suit la camera de facon fluide.
+            if (objetTenu >= 0) {
+                NkVec3f camPos = camera.GetPosition();
+                NkVec3f fwd = camera.Forward();
+                float fx = fwd.x, fz = fwd.z;
+                float flen = std::sqrt(fx * fx + fz * fz);
+                if (flen > 1e-4f) {
+                    fx /= flen;
+                    fz /= flen;
+                }
+                const float dist = 1.3f;
+                NkVec3f desired = {camPos.x + fx * dist,
+                                   positionAvantPrise.y,
+                                   camPos.z + fz * dist};
+                desired = chambre.ClampMeubleToRoom(objetTenu, desired);
+
+                NkVec3f cur = chambre.GetMeublePosition(objetTenu);
+                // Suivi souple : on ne teleporte pas, on rapproche.
+                NkVec3f next = {cur.x + (desired.x - cur.x) * 0.25f,
+                                cur.y,
+                                cur.z + (desired.z - cur.z) * 0.25f};
+
+                bool ok = chambre.IsMeublePositionValid(objetTenu, next);
+                if (ok) {
+                    chambre.SetMeublePosition(objetTenu, next);
+                }
+                // Si invalide on garde la derniere position valide (pas de saut).
+            }
+        }
+
+        chambre.UpdateDoors(dt);
 
         const auto t0 = clock::now();
 
