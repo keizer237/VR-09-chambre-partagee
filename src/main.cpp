@@ -16,11 +16,13 @@
 #include "NKRenderer/Tools/Offscreen/NkOffscreenTarget.h"
 #include "NKRenderer/Tools/Render2D/NkRender2D.h"
 #include "NKRenderer/Tools/Render3D/NkRender3D.h"
+#include "NKRenderer/Tools/Text/NkTextRenderer.h"
 
 #include "piece/CameraVR.h"
 #include "piece/Chambre.h"
 #include "piece/PieceDimensions.h"
 #include "piece/Collision.h"
+#include "NKAudio/NkAudio.h"
 
 #include <chrono>
 #include <cstdio>
@@ -117,6 +119,11 @@ int nkmain(const NkEntryState &state) {
     renderer->SetFinalColorTarget(
         rEcran->GetTextures()->GetRHIHandle(cible->GetColorResult()));
 
+    // Panneau lisible : texte 3D extrude.
+    nkentseu::renderer::NkTextRenderer panneauTexte;
+    panneauTexte.Init(device, rEcran->GetTextures(), rEcran->GetRender2D());
+    nkentseu::renderer::NkFontHandle policePanneau = panneauTexte.GetDefaultFont();
+
     // Construction de la piece.
     Chambre chambre;
     chambre.Build(renderer->GetMeshSystem()->GetCube(),
@@ -152,6 +159,19 @@ int nkmain(const NkEntryState &state) {
     }
 
 
+
+    // Maillage du texte du panneau (extrude).
+    nkentseu::renderer::NkMeshHandle maillagePanneau = panneauTexte.ExtrudeText3D(
+        "VR-09", policePanneau, 0.12f, 0.03f,
+        renderer->GetMeshSystem());
+
+    // Son : initialisation du moteur audio et son de bienvenue.
+    using namespace nkentseu::audio;
+    AudioEngineConfig audioCfg;
+    AudioEngine::Instance().Initialize(audioCfg);
+    AudioSample sonBienvenue = AudioGenerator::GenerateTone(
+        440.f, 0.5f, WaveformType::SINE, AUDIO_DEFAULT_SAMPLE_RATE, 0.4f);
+    AudioEngine::Instance().Play(sonBienvenue);
 
     const int vueCapture = (int)EnvU64("VR09_VIEW", 0);
 
@@ -440,6 +460,29 @@ int nkmain(const NkEntryState &state) {
 
                 r3d->BeginScene(sctx);
                 chambre.Submit(r3d);
+
+                // Panneau lisible sur le mur nord.
+                {
+                    NkDrawCall3D pan;
+                    pan.mesh = renderer->GetMeshSystem()->GetCube();
+                    pan.transform = NkMat4f::Translate({0.f, 1.5f, -1.95f}) *
+                                    NkMat4f::Scale({1.2f, 0.6f, 0.05f});
+                    pan.aabb = {{-0.6f, 1.2f, -1.975f},
+                                {0.6f, 1.8f, -1.925f}};
+                    pan.tint = {0.9f, 0.9f, 0.85f};
+                    pan.metallic = 0.f;
+                    pan.roughness = 0.8f;
+                    r3d->Submit(pan);
+                }
+                if (maillagePanneau.IsValid()) {
+                    NkDrawCall3D txt;
+                    txt.mesh = maillagePanneau;
+                    txt.transform = NkMat4f::Translate({-0.5f, 1.55f, -1.89f});
+                    txt.tint = {0.15f, 0.15f, 0.2f};
+                    txt.metallic = 0.f;
+                    txt.roughness = 0.5f;
+                    r3d->Submit(txt);
+                }
 
                 if (auto *graph = renderer->GetRenderGraph()) {
                     graph->Execute(cmd);

@@ -48,6 +48,8 @@ Variables d'environnement :
   est refusée si elle est invalide (le meuble revient à sa place).
 - La porte de la chambre tourne sur ses gonds ; si elle heurte un meuble,
   elle s'affiche en rouge.
+- Un panneau lisible est placé sur le mur (texte 3D).
+- Un son de bienvenue est joué au démarrage.
 - Le sol est partagé en deux zones colorées, une par enfant.
 - Deux arrangements peuvent être enregistrés et comparés par leur surface libre.
 
