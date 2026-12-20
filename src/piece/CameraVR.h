@@ -23,6 +23,12 @@ namespace vr09
         void SetPosition(const nkentseu::math::NkVec3f &position);
         const nkentseu::math::NkVec3f &GetPosition() const;
 
+        // Prediction de pose (pour la cadence) : position anticipee utilisee
+        // au rendu quand elle est activee.
+        void SetPredictedPosition(const nkentseu::math::NkVec3f &p);
+        void SetPosePredictionEnabled(bool enabled);
+        bool IsPosePredictionEnabled() const;
+
         // Deplacement dans le plan du sol, dans le repere de la tete.
         void Move(float avant, float droite);
 
@@ -50,6 +56,8 @@ namespace vr09
     private:
 
         nkentseu::math::NkVec3f mPosition;
+        nkentseu::math::NkVec3f mPredictedPos;
+        bool mPosePredictionEnabled;
 
         float mYaw;
         float mPitch;

@@ -75,7 +75,7 @@ pied au sol (coordonnées monde X, Z ; Y = 0 = sol).
 | Chaise de bureau | `chair_desk.glb` | 0,33 × 0,61 × 0,31 | (−2,20, 1,30) |
 | Chaise de bureau | `chair_desk.glb` | 0,33 × 0,61 × 0,31 | (−1,47, 1,30) |
 | Bibliothèque | `bookcase.glb` | 0,40 × 0,88 × 0,25 | (2,80, −1,20) |
-| Lampe sur pied | `lamp.glb` | 0,12 × 0,86 × 0,12 | (0,00, 0,00) |
+| Lampe sur pied | `lamp.glb` | 0,12 × 0,86 × 0,12 | (2,00, 1,00) |
 
 Les modèles viennent du kit Kenney (Furniture Kit) et d'un pack « bedroom
 furniture » libre ; leur licence est jointe dans `docs/` si nécessaire. Ils

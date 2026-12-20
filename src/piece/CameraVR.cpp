@@ -26,11 +26,12 @@ namespace vr09
 
     void CameraVR::Reset()
     {
-        // Dans le coin nord-ouest, a hauteur d'yeux, tournee vers la porte :
-        // on voit d'un coup le sol, deux murs, le plafond et la porte. Au
-        // milieu de la piece face a un mur, on ne verrait qu'un aplat.
-        mPosition = {-2.40f, YEUX_HAUTEUR, -1.30f};
-        mYaw = 0.64f;  // vers le sud-est (la porte est au mur sud)
+        // Au centre de la piece, a hauteur d'yeux de l'enfant, tournee vers
+        // la porte (mur sud) : on voit toute la chambre d'un coup.
+        mPosition = {0.0f, YEUX_HAUTEUR, 0.0f};
+        mPredictedPos = mPosition;
+        mPosePredictionEnabled = false;
+        mYaw = 1.5708f; // vers le sud (la porte est au mur sud)
         mPitch = -0.05f;
         mRoll = 0.f;
         mEcartYeux = ECART_YEUX;
@@ -40,6 +41,24 @@ namespace vr09
     {
         mPosition = position;
         Collision::ClampPosition(mPosition);
+        if (!mPosePredictionEnabled) mPredictedPos = mPosition;
+    }
+
+    void CameraVR::SetPredictedPosition(const NkVec3f &p)
+    {
+        mPredictedPos = p;
+        Collision::ClampPosition(mPredictedPos);
+    }
+
+    void CameraVR::SetPosePredictionEnabled(bool enabled)
+    {
+        mPosePredictionEnabled = enabled;
+        if (!enabled) mPredictedPos = mPosition;
+    }
+
+    bool CameraVR::IsPosePredictionEnabled() const
+    {
+        return mPosePredictionEnabled;
     }
 
     const NkVec3f &CameraVR::GetPosition() const
@@ -175,8 +194,10 @@ namespace vr09
         const NkVec3f r = Right();
         const NkVec3f f = Forward();
 
+        const NkVec3f basePos = mPosePredictionEnabled ? mPredictedPos : mPosition;
+
         // L'oeil est decale de +/- demi-ecart le long de l'axe droite.
-        d.position = mPosition + r * (demiEcart * static_cast<float>(eye));
+        d.position = basePos + r * (demiEcart * static_cast<float>(eye));
         // Les deux yeux regardent DROIT DEVANT, en parallele : pas de
         // convergence, c'est la convention des casques (les images doivent
         // se superposer a l'infini).

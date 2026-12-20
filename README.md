@@ -32,13 +32,22 @@ Variables d'environnement :
 - Souris (bouton gauche ou droit) : regarder.
 - `G` : saisir / poser le meuble visé.
 - `R` : annuler la prise en cours.
+- `Tab` : sélectionner un meuble (visé ou suivant dans la liste).
+- `I` / `J` / `K` / `L` : déplacer le meuble sélectionné.
+- `Z` / `X` : faire tourner le meuble sélectionné sur l'axe Z.
+- `Retour arrière` : annuler la sélection.
 - `O` : ouvrir / fermer la porte de la chambre.
+- `T` : ouvrir / fermer les tiroirs des bureaux.
+- `F` : faire glisser la fenêtre coulissante (mur est).
 - `1` / `2` : enregistrer l'arrangement actuel (fente 1 / 2).
 - `3` / `4` : restaurer un arrangement enregistré.
 - `C` : afficher la surface libre.
 - `Q` / `E` : roulis de la tête.
 - `+` / `-` : écart interpupillaire.
 - `Échap` : quitter.
+- Manette (filaire ou sans fil) : stick gauche déplacer, stick droit regarder,
+  `A` saisir/poser, `B` annuler, `X` porte, `Y` surface libre, `LB`/`RB`
+  sélectionner un meuble.
 
 ## Fonctionnement
 
@@ -48,6 +57,12 @@ Variables d'environnement :
   est refusée si elle est invalide (le meuble revient à sa place).
 - La porte de la chambre tourne sur ses gonds ; si elle heurte un meuble,
   elle s'affiche en rouge.
+- Les tiroirs des deux bureaux coulissent ; s'ils heurtent un meuble, ils
+  s'affichent en rouge.
+- La fenêtre coulissante (mur est) glisse horizontalement ; si elle heurte
+  un meuble, elle s'affiche en rouge.
+- Les meubles importés conservent leurs matériaux et textures d'origine
+  (lit superposé, armoire, bureaux, chaises, bibliothèque, lampe).
 - Un panneau lisible est placé sur le mur (texte 3D).
 - Un son de bienvenue est joué au démarrage.
 - Le sol est partagé en deux zones colorées, une par enfant.

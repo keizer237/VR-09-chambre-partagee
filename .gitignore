@@ -24,3 +24,6 @@ __pycache__/
 logs/
 run_*.log
 masalle.png
+
+# Positions sauvegardees (generees a l execution)
+meubles_positions.txt
