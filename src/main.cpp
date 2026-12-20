@@ -432,7 +432,7 @@ int nkmain(const NkEntryState &state) {
     const uint64 imageDeSortie = EnvU64("VR09_EXIT", 0);
     const uint64 imageDeCapture = EnvU64("VR09_SHOT", 0);
 
-    std::printf("[VR-09] commandes : WASD/fleches deplacer, souris regarder, G saisir/poser, R annuler prise, H valider/sauvegarder positions, O porte, T tiroir, F fenetre coulissante, P prediction de pose, 1/2 enregistrer arrangement, 3/4 restaurer, C surface libre, Q/E roulis, +/- ecart yeux, Tab selectionner meuble, I/J/K/L deplacer selection, Z/X rotation meuble (axe Z), Echap quitter. Manette : stick gauche deplacer, stick droit regarder, A saisir/poser, B annuler, X porte, Y surface, LB/RB selection\n");
+    std::printf("[VR-09] commandes : WASD/fleches deplacer, souris regarder, G saisir/poser, R annuler prise, H valider/sauvegarder positions, O porte, T tiroir, F/U fenetre coulissante, P prediction de pose, 1/2 enregistrer arrangement, 3/4 restaurer, C surface libre, Q/E roulis, +/- ecart yeux, Tab selectionner meuble, I/J/K/L deplacer selection, Z/X rotation meuble (axe Z), Echap quitter. Manette : stick gauche deplacer, stick droit regarder, A saisir/poser, B annuler, X porte, Y surface, LB/RB selection\n");
 
     int objetTenu = -1;
     NkVec3f positionAvantPrise = {0.f, 0.f, 0.f};
@@ -456,6 +456,7 @@ int nkmain(const NkEntryState &state) {
     bool oWasDown = false;
     bool tWasDown = false;
     bool fWasDown = false;
+    bool uWasDown = false;
     bool pWasDown = false;
     NkVec3f prevCamPos = camera.GetPosition();
     NkVec3f camVelocity = {0.f, 0.f, 0.f};
@@ -973,13 +974,15 @@ int nkmain(const NkEntryState &state) {
             }
             tWasDown = tNow;
 
-            // Fenetre coulissante (touche F).
+            // Fenetre coulissante (touches F ou U).
             bool fNow = input.keyboard.IsKeyPressed(NkKey::NK_F);
-            if (fNow && !fWasDown) {
+            bool uNow = input.keyboard.IsKeyPressed(NkKey::NK_U);
+            if ((fNow && !fWasDown) || (uNow && !uWasDown)) {
                 chambre.ToggleSlidingWindow();
                 std::printf("[VR-09] fenetre coulissante basculee\n");
             }
             fWasDown = fNow;
+            uWasDown = uNow;
 
             // Prediction de pose (touche P) : active/inactive pour comparaison
             // de cadence.

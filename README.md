@@ -38,7 +38,7 @@ Variables d'environnement :
 - `Retour arrière` : annuler la sélection.
 - `O` : ouvrir / fermer la porte de la chambre.
 - `T` : ouvrir / fermer les tiroirs des bureaux.
-- `F` : faire glisser la fenêtre coulissante (mur est).
+- `F` ou `U` : faire glisser la fenêtre coulissante (mur est).
 - `1` / `2` : enregistrer l'arrangement actuel (fente 1 / 2).
 - `3` / `4` : restaurer un arrangement enregistré.
 - `C` : afficher la surface libre.
