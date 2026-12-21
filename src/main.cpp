@@ -396,8 +396,11 @@ int nkmain(const NkEntryState &state) {
     }
 
     // Maillage du texte du panneau (extrude).
+    // Message utile pour la personne servie (lecture a ~1,5 m).
+    // Hauteur de lettre 0,06 m : a 1,5 m, angle = atan(0,06/1,5) = 2,3 deg,
+    // au-dessus du minimum de lecture (0,5 deg, acuite 20/20).
     nkentseu::renderer::NkMeshHandle maillagePanneau = panneauTexte.ExtrudeText3D(
-        "VR-09", policePanneau, 0.12f, 0.03f,
+        "DEPLACE LES MEUBLES", policePanneau, 0.06f, 0.03f,
         renderer->GetMeshSystem());
 
     // Son : initialisation du moteur audio et son de bienvenue.
@@ -406,7 +409,12 @@ int nkmain(const NkEntryState &state) {
     AudioEngine::Instance().Initialize(audioCfg);
     AudioSample sonBienvenue = AudioGenerator::GenerateTone(
         440.f, 0.5f, WaveformType::SINE, AUDIO_DEFAULT_SAMPLE_RATE, 0.4f);
-    AudioEngine::Instance().Play(sonBienvenue);
+    AudioHandle hBienvenue = AudioEngine::Instance().Play(sonBienvenue);
+    // Son de bienvenue place sur le panneau (mur nord).
+    AudioEngine::Instance().SetSourcePosition(hBienvenue, 0.f, 1.5f, -1.95f);
+    AudioEngine::Instance().SetSourcePositional(hBienvenue, true);
+    AudioEngine::Instance().SetSourceMinDistance(hBienvenue, 1.0f);
+    AudioEngine::Instance().SetSourceMaxDistance(hBienvenue, 12.0f);
 
     const int vueCapture = (int)EnvU64("VR09_VIEW", 0);
 
@@ -824,6 +832,15 @@ int nkmain(const NkEntryState &state) {
                            (cur.y - prevCamPos.y) / dt,
                            (cur.z - prevCamPos.z) / dt};
             prevCamPos = cur;
+            // L'ecoute suit la tete (camera) pour la spatialisation 3D.
+            {
+                using namespace nkentseu::audio;
+                NkVec3f p = camera.GetPosition();
+                NkVec3f f = camera.Forward();
+                NkVec3f u = camera.Up();
+                AudioEngine::Instance().SetListenerPosition(p.x, p.y, p.z);
+                AudioEngine::Instance().SetListenerOrientation(f.x, f.y, f.z, u.x, u.y, u.z);
+            }
             if (camera.IsPosePredictionEnabled()) {
                 NkVec3f pred = {cur.x + camVelocity.x * dt,
                                 cur.y + camVelocity.y * dt,
@@ -938,7 +955,11 @@ int nkmain(const NkEntryState &state) {
                 using namespace nkentseu::audio;
                 AudioSample craquement = AudioGenerator::GenerateTone(
                     120.f, 0.15f, WaveformType::SAWTOOTH, AUDIO_DEFAULT_SAMPLE_RATE, 0.3f);
-                AudioEngine::Instance().Play(craquement);
+                AudioHandle h = AudioEngine::Instance().Play(craquement);
+                AudioEngine::Instance().SetSourcePosition(h, 2.0f, 1.0f, 2.0f);
+                AudioEngine::Instance().SetSourcePositional(h, true);
+                AudioEngine::Instance().SetSourceMinDistance(h, 1.0f);
+                AudioEngine::Instance().SetSourceMaxDistance(h, 12.0f);
             }
             bool oNow = input.keyboard.IsKeyPressed(NkKey::NK_O);
             if (oNow && !oWasDown) {
@@ -955,12 +976,16 @@ int nkmain(const NkEntryState &state) {
                 } else {
                     chambre.ToggleDoor();
                     std::printf("[VR-09] porte basculee (touche O)\n");
-                    // Son de la porte (grincement bref).
+                    // Son de la porte (grincement bref), place a la porte.
                     {
                         using namespace nkentseu::audio;
                         AudioSample craquement = AudioGenerator::GenerateTone(
                             120.f, 0.15f, WaveformType::SAWTOOTH, AUDIO_DEFAULT_SAMPLE_RATE, 0.3f);
-                        AudioEngine::Instance().Play(craquement);
+                        AudioHandle h = AudioEngine::Instance().Play(craquement);
+                        AudioEngine::Instance().SetSourcePosition(h, 2.0f, 1.0f, 2.0f);
+                        AudioEngine::Instance().SetSourcePositional(h, true);
+                        AudioEngine::Instance().SetSourceMinDistance(h, 1.0f);
+                        AudioEngine::Instance().SetSourceMaxDistance(h, 12.0f);
                     }
                 }
             }
