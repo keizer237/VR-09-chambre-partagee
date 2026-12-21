@@ -41,3 +41,14 @@ Même mesure qu'au jalon 1, mais avec les meubles en place (8 meubles glTF).
 | Membre | Machine | Date | Temps d'image moyen |
 | --- | --- | --- | --- |
 | Mardochée | Windows 11, NVIDIA GeForce RTX 5060 Laptop GPU, Vulkan, vsync | 13/12/2026 | ~24 ms (24,38 ms, 30 images) |
+
+## Prédiction de pose (jalon final)
+
+La prédiction de pose s'active et se désactive avec la touche `P`. Le temps
+d'image est mesuré dans les deux cas (imprimé en fin d'exécution avec
+`VR09_EXIT=N`). Mesure à compléter sur la machine de chaque membre :
+
+| Membre | Machine | Prédiction active | Prédiction inactive | Date |
+| --- | --- | --- | --- | --- |
+| Mardochée | Windows 11, NVIDIA GeForce RTX 5060 Laptop GPU, Vulkan, vsync | à mesurer | à mesurer |  |
+| Aurore | (à compléter) | à mesurer | à mesurer |  |

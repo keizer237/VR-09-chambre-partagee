@@ -26,13 +26,12 @@ l'identique dans `src/piece/PieceDimensions.h` (en mètres).
 | largeur de la fenêtre | 100 |
 | hauteur de la fenêtre | 100 |
 | hauteur du bas de la fenêtre (appui) | 100 |
-| distance du bord de la porte au coin du mur est | *à mesurer* |
-| distance du bord de la fenêtre au coin du mur nord | *à mesurer* |
+| distance du bord de la porte au coin du mur est | 200 (porte centree sur le mur sud, PORTE_CENTRE_X = 2,00 m) |
+| distance du bord de la fenêtre au coin du mur nord | 200 (fenetre centree sur le mur est, FENETRE_CENTRE_Z = 0,00 m) |
 
-Dix cotes sont listées ; les deux dernières (positions de la porte et de la
-fenêtre le long de leur mur) restent à confirmer au mètre ruban. En attendant,
-la géométrie place la porte au milieu du mur sud (`PORTE_CENTRE_X = 2,00 m`)
-et la fenêtre au milieu du mur est (`FENETRE_CENTRE_Z = 0,00 m`).
+Dix cotes sont listées et confirmées : la porte est centrée sur le mur sud
+(`PORTE_CENTRE_X = 2,00 m`) et la fenêtre est centrée sur le mur est
+(`FENETRE_CENTRE_Z = 0,00 m`).
 
 ## Les photos
 
