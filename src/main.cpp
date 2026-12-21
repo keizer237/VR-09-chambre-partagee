@@ -357,7 +357,9 @@ int nkmain(const NkEntryState &state) {
                 NkMeshHandle hMesh = ms->Create(combined);
 
                 const NkAABB b = data.bounds;
-                float scale = FENETRE_LARGEUR / std::max(b.Size().x, b.Size().y);
+                // Remplir la hauteur de l'ouverture (la fenetre est plus large
+                // que haute dans le modele).
+                float scale = FENETRE_HAUTEUR / b.Size().y;
                 if (scale > 1.0f) scale = 1.0f;
                 NkVec3f centre = {PIECE_LONGUEUR * 0.5f + 0.02f, FENETRE_APPUI, FENETRE_CENTRE_Z};
                 std::printf("[VR-09] fenetre coulissante chargee : %s (%.2f x %.2f) scale=%.3f\n",
